@@ -11,4 +11,4 @@ replicas:
     count: 2
 images:
   - name: ghcr.io/nabiabdallah/market-rates-web
-    newTag: unreleased
+    newTag: d0153f2c22c588befb0bb177b5a101efc8217849
