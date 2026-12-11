@@ -1,6 +1,7 @@
 import { Link, Route, Routes } from 'react-router';
 
-import { HomePage } from '../features/home/HomePage';
+import { RateDetailPage } from '../features/rates/RateDetailPage';
+import { RatesPage } from '../features/rates/RatesPage';
 import { ErrorBoundary } from './ErrorBoundary';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -16,7 +17,8 @@ export function App() {
       <main className="flex-1">
         <ErrorBoundary>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<RatesPage />} />
+            <Route path="/rates/:id" element={<RateDetailPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </ErrorBoundary>
