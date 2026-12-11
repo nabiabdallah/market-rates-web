@@ -32,7 +32,7 @@
       "source": {
         "source": "github",
         "repo": "nabiabdallah/claude-factory",
-        "ref": "web-pipeline-v0.3.1",
+        "ref": "web-pipeline-v0.3.2",
         "sparsePaths": [
           ".claude-plugin",
           "plugins"
