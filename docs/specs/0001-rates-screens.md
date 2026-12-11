@@ -1,6 +1,6 @@
 # Spec: Rates screen and rate detail
 
-- Status: Draft
+- Status: Approved
 - Owner: repository owner (issue #1)
 - Related ADRs: none
 
@@ -22,21 +22,29 @@ to read its details. The market-rates service already exposes this data read-onl
 - Login, roles, personal data, anything stored in the browser (`localStorage`, cookies, `sessionStorage`).
 - Sorting, filtering, searching or paging the table.
 - Charts, history, conversion between currencies, editing any data.
-- Auto-refresh of the detail screen (assumes Q4).
+- Auto-refresh of the detail screen.
 - Links from the table rows to the detail screen are in; any other navigation is not.
+
+**Decided:** answered by the owner on 2026-12-11, all as recommended except Q5: rows in the service's order (Q1); the detail
+fetches its own data (Q2); stale is the text marker only (Q3); the detail does not refresh (Q4); kinds shown as
+labels, unknown values as sent (Q5); no OpenAPI document yet, linked when it exists (Q6).
 
 ## Screens
 
 ### Rates (`/`)
 
-Title (h1): "Rates". A table with columns: Name, Kind, Rate, As of. Each name links to `/rates/:id`.
+Title (h1): "Rates". A table with columns: Name, Kind, Rate, As of. Each name links to `/rates/:id`. Rows keep the
+order the service sends; the UI does not sort.
+
+- **Kind cell:** a label for the service's value: `CRYPTO` → "Crypto", `METAL` → "Metal", `FX` → "FX",
+  `EQUITY` → "Equity", `INDEX` → "Index". An unknown value is shown as sent (the service may add kinds).
 
 - **Rate cell:** the `rate` string exactly as sent, followed by a space and `quoteCurrency` (e.g. `1.08450 USD`).
   No parsing to a number, no rounding, no reformatting. If `rate` is `null`: "Not available".
 - **As of cell:** `asOf` in the reader's local time zone, with date and time (`Intl.DateTimeFormat`, reader's
   locale, `dateStyle: medium`, `timeStyle: short`), in a `<time datetime="…">` element. If `null`: "Unknown".
 - **Stale:** when `stale` is true the row shows a visible text marker "Stale" next to the as-of time (not colour
-  alone), with an accessible description that the rate may be old.
+  alone), with an accessible description that the rate may be old. The row is not otherwise de-emphasised.
 - **Loading:** "Loading rates…" (status role) until the first answer.
 - **Empty:** `rates` is an empty list: "No assets yet." and no table.
 - **Error (first load fails):** the problem `title` (or "The service could not be reached" for a network
@@ -49,7 +57,7 @@ Title (h1): "Rates". A table with columns: Name, Kind, Rate, As of. Each name li
 
 ### Rate detail (`/rates/:id`)
 
-Title (h1): the asset's name. A "Back to all rates" link to `/`. A definition list with the same fields: Kind, Rate
+Title (h1): the asset's name. A "Back to all rates" link to `/`. The detail always fetches its own data (nothing is shared with the list screen). A definition list with the same fields: Kind, Rate
 (with quote currency), As of, and the Stale marker, formatted as above.
 
 - **Loading:** "Loading rate…".
@@ -62,8 +70,9 @@ Title (h1): the asset's name. A "Back to all rates" link to `/`. A definition li
 
 ## Contract
 
-Against the market-rates service, same origin under `/api`. No OpenAPI document is linked in this repository (see
-Q6); the shapes below come from the issue.
+Against the market-rates service, same origin under `/api`. The service publishes no OpenAPI document yet (factory
+step F4); the shapes below come from the issue and the service's `RateResponse`. Link the document here when it
+exists.
 
 - `GET /api/v1/rates` → 200 `{"rates": [Rate]}`. Errors: any non-2xx is a problem document; show its `title`.
 - `GET /api/v1/rates/{id}` → 200 `Rate`; 404 unknown id; 503 rate unavailable; other non-2xx → problem `title`.
@@ -80,8 +89,8 @@ received they are shown as the generic error with the problem `title`. 404 on de
 ## Acceptance criteria
 
 1. Given the service is slow, when `/` opens, then "Loading rates…" is shown until the list arrives.
-2. Given a list with assets, when `/` loads, then a table shows one row per asset with name, kind, rate with quote
-   currency, and as-of time.
+2. Given a list with assets, when `/` loads, then a table shows one row per asset, in the order sent, with name,
+   kind label, rate with quote currency, and as-of time.
 3. Given `rate` is `"0.1000000000000000001"`, when shown, then the text is exactly that string followed by the
    quote currency (no rounding, no number conversion).
 4. Given `rate` is `null`, when shown, then the cell reads "Not available"; given `asOf` is `null`, then "Unknown".
@@ -151,13 +160,4 @@ service is unreachable the screens show their error states.
 
 ## Open questions
 
-- Q1. In what order are the rows shown? Recommended: the order the service sends (no sorting in the UI, as the
-  service owns it).
-- Q2. What does the detail screen show for the "kind" and "name" if the list is already known? Recommended: always
-  fetch the detail; don't share state between screens (keeps features simple and data fresh).
-- Q3. Should a stale rate be visually de-emphasised as well as marked? Recommended: no, only the text marker.
-- Q4. Should the detail screen also refresh every 30 s? Recommended: no (the issue asks only for the list).
-- Q5. What are the possible `kind` values, and should they be shown raw or as friendly labels? Recommended: show
-  the raw value as sent.
-- Q6. Is there an OpenAPI document or service version to link for the contract? Recommended: add the link to this
-  spec when it exists; the shapes above come from the issue.
+- none
